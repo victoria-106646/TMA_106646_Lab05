@@ -1,8 +1,16 @@
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import 'providers/tab_provider.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => TabProvider(),
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -21,34 +29,25 @@ class MyApp extends StatelessWidget {
   }
 }
 
-class MainScreen extends StatefulWidget {
+class MainScreen extends StatelessWidget {
   const MainScreen({super.key});
 
-  @override
-  State<MainScreen> createState() => _MainScreenState();
-}
-
-class _MainScreenState extends State<MainScreen> {
-  int selectedIndex = 0;
-
-  final List<Widget> screens = [
-    const HomeScreen(),
-    const AlarmScreen(),
-    const BusinessScreen(),
-    const SchoolScreen(),
+  static const List<Widget> _screens = [
+    HomeScreen(),
+    AlarmScreen(),
+    BusinessScreen(),
+    SchoolScreen(),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final selectedIndex = context.watch<TabProvider>().selectedIndex;
+
     return Scaffold(
-      body: screens[selectedIndex],
+      body: _screens[selectedIndex],
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: selectedIndex,
-        onTap: (index) {
-          setState(() {
-            selectedIndex = index;
-          });
-        },
+        onTap: context.read<TabProvider>().updateIndex,
         type: BottomNavigationBarType.fixed,
         items: const [
           BottomNavigationBarItem(
